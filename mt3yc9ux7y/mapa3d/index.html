@@ -38,6 +38,7 @@ footer{padding:8px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe
   <div id="map" role="region" aria-label="Mapa 3D de Sabará"></div>
   <div class="chips" role="group" aria-label="Camadas">
     <button type="button" id="b3d" aria-pressed="true">3D</button>
+    <button type="button" id="bsat" aria-pressed="true">Satélite</button>
     <button type="button" id="brel" aria-pressed="true">Relevo</button>
     <button type="button" id="bsgb" aria-pressed="false">Inundação (SGB 2012)</button>
     <button type="button" id="bmor" aria-pressed="true">Relatos</button>
@@ -51,7 +52,7 @@ footer{padding:8px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe
     <input type="range" id="ss" min="0" max="24" step="1" value="0">
     <div class="ends" aria-hidden="true"><span>Água mais baixa</span><span>Água mais alta</span></div></div>
 </div>
-<footer>Painel desenvolvido por Simone de Figueiredo Cunha com auxílio de IA. O 3D é só visual: a precisão da água é a do mapa em 2D.</footer>
+<footer>Painel desenvolvido por Simone de Figueiredo Cunha com auxílio de IA. O 3D é só visual: a precisão da água é a do mapa em 2D.<br>Imagem: EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2024), uso não comercial (CC BY-NC-SA 4.0). Relevo: Mapzen Terrain Tiles. Ruas e rios: © colaboradores do OpenStreetMap. Risco de inundação: SGB (2012).</footer>
 
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script src="dados.js"></script>
@@ -70,9 +71,10 @@ cx.clearRect(0,0,D.w,D.h);
 const map=new maplibregl.Map({
   container:'map',attributionControl:false,
   style:{version:8,
-    glyphs:'https://demotiles.maplibre.org/font/{fontstack}/{range}.pbf',
+    glyphs:new URL('.',location.href).href+'fonts/{fontstack}/{range}.pbf',
     sources:{
       dem:{type:'raster-dem',tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],encoding:'terrarium',tileSize:256,maxzoom:15},
+      sat:{type:'raster',tiles:['https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/g/{z}/{y}/{x}.jpg'],tileSize:256,maxzoom:14},
       dem2:{type:'raster-dem',tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],encoding:'terrarium',tileSize:256,maxzoom:15},
       flood:{type:'image',url:cv.toDataURL(),coordinates:COORD},
       ruas:{type:'geojson',data:ruas}, aguas:{type:'geojson',data:aguas},
@@ -81,23 +83,25 @@ const map=new maplibregl.Map({
     },
     layers:[
       {id:'fundo',type:'background',paint:{'background-color':tok('--land')}},
+      {id:'satelite',type:'raster',source:'sat',paint:{'raster-saturation':.25,'raster-contrast':.1,'raster-fade-duration':0}},
       {id:'sombra',type:'hillshade',source:'dem2',paint:{'hillshade-exaggeration':.55,'hillshade-shadow-color':'#3b3a36','hillshade-highlight-color':'#ffffff','hillshade-accent-color':'#6b6a64'}},
       {id:'agua-cheia',type:'raster',source:'flood',paint:{'raster-opacity':.85,'raster-fade-duration':0}},
       {id:'rio',type:'line',source:'aguas',paint:{'line-color':tok('--velhas'),'line-width':['interpolate',['linear'],['zoom'],12,['case',['==',['get','big'],1],2,1],17,['case',['==',['get','big'],1],5,2]],'line-opacity':.9}},
       {id:'rua-borda',type:'line',source:'ruas',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':tok('--street-edge'),'line-width':['interpolate',['linear'],['zoom'],13,['case',['==',['get','maj'],1],3,1.8],18,['case',['==',['get','maj'],1],12,8]]}},
       {id:'rua',type:'line',source:'ruas',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':['case',['==',['get','maj'],1],tok('--major'),tok('--street')],'line-width':['interpolate',['linear'],['zoom'],13,['case',['==',['get','maj'],1],2,1],18,['case',['==',['get','maj'],1],9,5.5]]}},
-      {id:'rua-nome',type:'symbol',source:'ruas',minzoom:15.5,filter:['!=',['get','n'],''],layout:{'symbol-placement':'line','text-field':['get','n'],'text-font':['Open Sans Regular'],'text-size':11},paint:{'text-color':'#1d2a36','text-halo-color':'#ffffff','text-halo-width':1.5}},
+      {id:'rua-nome',type:'symbol',source:'ruas',minzoom:14.5,filter:['!=',['get','n'],''],layout:{'symbol-placement':'line','text-field':['get','n'],'text-font':['Noto Sans Regular'],'text-size':['interpolate',['linear'],['zoom'],14.5,10,17,13],'text-max-angle':40,'symbol-spacing':250},paint:{'text-color':'#ffffff','text-halo-color':'rgba(10,25,40,.85)','text-halo-width':1.6}},
       {id:'sgb-fill',type:'fill',source:'sgb',layout:{visibility:'none'},paint:{'fill-color':'#c8352b','fill-opacity':.1}},
       {id:'sgb-line',type:'line',source:'sgb',layout:{visibility:'none'},paint:{'line-color':'#c8352b','line-width':2.5,'line-dasharray':[2,1.5]}},
       {id:'bairro-pt',type:'circle',source:'bairros',paint:{'circle-radius':['case',['==',['get','hit'],1],7,4],'circle-color':['case',['==',['get','hit'],1],tok('--hit'),tok('--muted')],'circle-stroke-color':'#fff','circle-stroke-width':1.5}},
-      {id:'bairro-nome',type:'symbol',source:'bairros',filter:['==',['get','hit'],1],layout:{'text-field':['get','n'],'text-font':['Open Sans Regular'],'text-size':12,'text-anchor':'left','text-offset':[0.9,0],'text-allow-overlap':true},paint:{'text-color':tok('--hit'),'text-halo-color':'#ffffff','text-halo-width':2}},
+      {id:'bairro-nome',type:'symbol',source:'bairros',filter:['==',['get','hit'],1],layout:{'text-field':['get','n'],'text-font':['Noto Sans Bold'],'text-size':12.5,'text-anchor':'left','text-offset':[0.9,0],'text-allow-overlap':true},paint:{'text-color':'#ffd9d4','text-halo-color':'rgba(120,20,15,.9)','text-halo-width':2}},
       {id:'relatos-c',type:'circle',source:'relatos',paint:{'circle-radius':8,'circle-color':'#d4ad55','circle-stroke-color':'#0c2640','circle-stroke-width':2}}
     ]},
   center:[(W+E)/2-0.012,(S+N)/2],zoom:13.3,pitch:55,bearing:-12,maxPitch:80,
   maxBounds:[[W-0.03,S-0.03],[E+0.03,N+0.03]]
 });
+window._m3d=map;
 map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'top-right');
-map.addControl(new maplibregl.AttributionControl({compact:true,customAttribution:'© OpenStreetMap · Relevo: Mapzen Terrain Tiles (cerca de 30 m) · Risco: SGB 2012'}));
+map.addControl(new maplibregl.AttributionControl({compact:true,customAttribution:'© OpenStreetMap · Mapzen · EOxCloudless / Copernicus Sentinel 2024 · SGB 2012'}));
 const EXAG=1.5; let on3d=true;
 map.on('load',()=>{ map.setTerrain({source:'dem',exaggeration:EXAG}); update(); });
 map.on('error',e=>console.warn('maplibre',e&&e.error&&e.error.message));
@@ -126,7 +130,19 @@ function update(){
 Promise.all([px(D.lv),px(D.ls)]).then(([a,b])=>{LVd=a;LSd=b;update();});
 sv.oninput=update; ss.oninput=update;
 
+function base(sat){
+  map.setLayoutProperty('satelite','visibility',sat?'visible':'none');
+  map.setPaintProperty('fundo','background-color',tok('--land'));
+  map.setPaintProperty('sombra','hillshade-exaggeration',sat?.3:.55);
+  map.setPaintProperty('agua-cheia','raster-opacity',sat?.62:.85);
+  map.setPaintProperty('rua-borda','line-opacity',sat?.35:1);
+  map.setPaintProperty('rua','line-opacity',sat?.55:1);
+  map.setPaintProperty('rua-nome','text-color',sat?'#ffffff':'#1d2a36');
+  map.setPaintProperty('rua-nome','text-halo-color',sat?'rgba(10,25,40,.85)':'#ffffff');
+}
+map.on('load',()=>{base(true);const at=document.querySelector('.maplibregl-ctrl-attrib');if(at){at.classList.remove('maplibregl-compact-show');at.removeAttribute('open');}});
 const toggle=(id,fn)=>{const el=document.getElementById(id);el.onclick=()=>{const p=el.getAttribute('aria-pressed')!=='true';el.setAttribute('aria-pressed',p);fn(p);};};
+toggle('bsat',p=>base(p));
 toggle('b3d',p=>{on3d=p; map.setTerrain(p?{source:'dem',exaggeration:EXAG}:null); map.easeTo({pitch:p?55:0,bearing:p?-12:0,duration:700});});
 toggle('brel',p=>map.setLayoutProperty('sombra','visibility',p?'visible':'none'));
 toggle('bsgb',p=>['sgb-fill','sgb-line'].forEach(l=>map.setLayoutProperty(l,'visibility',p?'visible':'none')));
