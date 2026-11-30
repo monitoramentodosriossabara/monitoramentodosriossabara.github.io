@@ -49,7 +49,7 @@ footer{padding:8px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe
     <input type="range" id="sv" min="0" max="24" step="1" value="0">
     <div class="ends" aria-hidden="true"><span>Água mais baixa</span><span>Água mais alta</span></div></div>
   <div class="ctl s"><label for="ss">Rio Sabará</label>
-    <input type="range" id="ss" min="0" max="24" step="1" value="0">
+    <input type="range" id="ss" min="0" max="14" step="1" value="0">
     <div class="ends" aria-hidden="true"><span>Água mais baixa</span><span>Água mais alta</span></div></div>
 </div>
 <footer>Painel desenvolvido por Simone de Figueiredo Cunha com auxílio de IA. O 3D é só visual: a precisão da água é a do mapa em 2D.<br>Imagem: EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2024), uso não comercial (CC BY-NC-SA 4.0). Relevo: Mapzen Terrain Tiles. Ruas e rios: © colaboradores do OpenStreetMap. Risco de inundação: SGB (2012).</footer>
@@ -112,7 +112,7 @@ const sv=document.getElementById('sv'), ss=document.getElementById('ss');
 function update(){
   const a=+sv.value, b=+ss.value, La=a?D.levels[a-1]:0, Lb=b?D.levels[b-1]:0;
   sv.setAttribute('aria-valuetext',a?'Água mais alta: posição '+a+' de 24':'Água mais baixa: só o rio');
-  ss.setAttribute('aria-valuetext',b?'Água mais alta: posição '+b+' de 24':'Água mais baixa: só o rio');
+  ss.setAttribute('aria-valuetext',b?'Água mais alta: posição '+b+' de 14':'Água mais baixa: só o rio');
   if(LVd&&map.getSource('flood')){
     const im=cx.createImageData(D.w,D.h), o=im.data, cv1=hex(tok('--velhas')), cs1=hex(tok('--sabara'));
     for(let p=0;p<D.w*D.h;p++){const v=LVd[p*4], s=LSd[p*4]; let c=null;
