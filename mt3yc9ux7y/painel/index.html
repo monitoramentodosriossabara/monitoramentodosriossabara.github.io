@@ -887,7 +887,7 @@ nav.abas a[aria-current],nav.abas button[aria-selected="true"]{color:#fff!import
   <a class="fab" href="https://monitoramentodosriossabara.github.io/relato/"><b aria-hidden="true">+</b> Contar o que vi</a>
   <div class="legend"><span><i style="background:var(--velhas)"></i>Cheia do Rio das Velhas</span><span><i style="background:var(--sabara)"></i>Cheia do Rio Sabará</span><span><i style="background:var(--hit)"></i>Bairro atingido</span><span><i style="background:var(--goldb);border-radius:50%"></i>Relato de morador</span><span id="lsgb" hidden><i style="background:transparent;border:2px dashed var(--hit)"></i>Risco de inundação mapeado pelo SGB (2012)</span><span id="lgeo" hidden><i style="background:#f2c94c"></i>Encosta ocupada 20–30% <i style="background:#e8802c;margin-left:8px"></i>30–45% <i style="background:#c8352b;margin-left:8px"></i>acima de 45%</span><span><i style="background:#6b3fa0;border-radius:0;transform:rotate(45deg)"></i>Deslizamento / enxurrada registrados</span></div>
 </div>
-<div class="calib" role="note"><strong>Mapa em ajuste.</strong> Mostra o relevo, não o nível do rio, e não considera drenagem, bueiros, muros nem a limpeza dos rios. Para saber se vai alagar, siga a Defesa Civil. <a href="#como-funciona">Saiba mais</a> · <a href="https://monitoramentodosriossabara.github.io/relato/">Conte o que você viu</a></div>
+<div class="calib" role="note"><strong>Mapa em ajuste.</strong> Mostra o relevo, não o nível do rio, e não considera drenagem, bueiros, muros nem a limpeza dos rios. Para saber se vai alagar, siga a Defesa Civil. <a href="https://monitoramentodosriossabara.github.io/relato/">Conte o que você viu</a></div>
 <div class="grid2">
   <section style="grid-column:1/-1"><h2>Bairros, na ordem em que a água chega</h2>
     <p style="color:var(--muted);margin:0 0 8px">1º é o primeiro bairro atingido. A ordem vem só do relevo. Um traço indica que a água não chega ali no alcance do mapa.</p>
@@ -918,11 +918,10 @@ nav.abas a[aria-current],nav.abas button[aria-selected="true"]{color:#fff!import
   <section class="note"><h2>Risco geológico (deslizamento)</h2>
     <p>Marque "Risco geológico" no mapa para ver as <b>encostas ocupadas</b>: ruas e casas em terreno com mais de 20% de inclinação (quanto mais escuro, mais inclinado). Pesam também cortes e aterros sem projeto, a água que infiltra e o filito, rocha que perde resistência quando encharca.</p>
     <p>Das 7 ocorrências de deslizamento localizadas, 6 caem em encostas marcadas; a do Morro São Francisco fica em encosta de 39–44%. O gatilho foi a chuva: vários dias acumulados mais uma pancada forte (dez/2025: 47 mm em 1 h, seis horas antes).</p>
-    <p class="muted" style="font-size:13px">Limites: quadrados de 30 m não enxergam cortes de barranco nem muros de arrimo, onde quase todos os acidentes começaram. Mostra onde olhar primeiro; não substitui a vistoria da Defesa Civil.</p></section>
-  <section class="note"><h2>Como ler e limites do protótipo</h2>
-    <div class="cal"><b>O que o mapa mostra:</b> só o relevo. A água sobe em degraus a partir do leito de cada rio e pinta o que fica mais baixo. Não há relação com metros, régua ou chuva, e não entram drenagem, bueiros, muros, aterros nem pontes. Marcas de cheia medidas nas casas e novos relatos ajudam a corrigir.</div>
+    <p class="muted" style="font-size:13px">Limites: quadrados de 30 m não enxergam cortes de barranco nem muros de arrimo, onde quase todos os acidentes começaram.</p></section>
+  <section class="note"><h2>Como ler o mapa</h2>
     <ul>
-      <li>Cada controle sobe a água em degraus de 0,5 m acima do leito: até 24 no Rio das Velhas e até 14 (7 m) no Rio Sabará, o que cobre as áreas do SGB e os relatos de moradores. Não são o nível do rio nem a régua, por isso o mapa não mostra metros.</li>
+      <li>Cada controle sobe a água em degraus de 0,5 m acima do leito: até 24 no Rio das Velhas e até 14 (7 m) no Rio Sabará. Não são metros, régua nem chuva: o mapa pinta o que fica mais baixo, na ordem do terreno. Marcas de cheia medidas nas casas e novos relatos ajudam a corrigir.</li>
       <li>Relevo de superfície: telhados e árvores contam como chão, então a mancha sai menor que a real. Erro vertical típico de 2 a 4 m; cada quadradinho tem 30 m.</li>
       <li>Córregos menores (como o Soledade, em Borba Gato) ainda não estão no modelo.</li>
       <li>O ponto do bairro fica no centro dele, às vezes no alto do morro.</li>
