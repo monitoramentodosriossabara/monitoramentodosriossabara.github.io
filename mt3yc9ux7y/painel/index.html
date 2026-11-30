@@ -861,7 +861,7 @@ nav.abas a[aria-current],nav.abas button[aria-selected="true"]{color:#fff!import
     <input type="range" id="sv" min="0" max="24" step="1" value="0" aria-describedby="svh"><div class="ends" aria-hidden="true"><span>Água mais baixa</span><span>Água mais alta</span></div>
     <small id="svh">A água sobe a partir do leito do rio.</small></div>
   <div class="ctl s"><div class="top"><label for="ss">Rio Sabará (Córrego/Ribeirão Sabará)</label></div>
-    <input type="range" id="ss" min="0" max="24" step="1" value="0" aria-describedby="ssh"><div class="ends" aria-hidden="true"><span>Água mais baixa</span><span>Água mais alta</span></div>
+    <input type="range" id="ss" min="0" max="14" step="1" value="0" aria-describedby="ssh"><div class="ends" aria-hidden="true"><span>Água mais baixa</span><span>Água mais alta</span></div>
     <small id="ssh">Quando um rio represa o outro, como no Centro, suba os dois juntos.</small></div>
 </div>
 <div class="mapbox"><div id="map" role="region" aria-label="Mapa de Sabará com manchas de inundação"></div>
@@ -912,7 +912,7 @@ nav.abas a[aria-current],nav.abas button[aria-selected="true"]{color:#fff!import
   <section class="note"><h2>Como ler e limites do protótipo</h2>
     <div class="cal"><b>O que o mapa mostra e o que não mostra:</b> só o relevo. A água sobe em degraus a partir do leito de cada rio e pinta o que fica mais baixo, na ordem do terreno. Não há relação com metros, com a régua nem com a chuva. Não entram drenagem, galerias e bueiros (entupidos ou não), muros, aterros, pontes e outros fatores que mudam por onde a água realmente corre. Marcas de cheia medidas nas casas (com fita métrica) e novos relatos ajudam a corrigir.</div>
     <ul>
-      <li>Cada controle sobe a água em 24 degraus de relevo (0,5 m cada) acima do leito do rio. Os degraus não são o nível do rio nem a régua de Sabará, por isso o mapa não mostra números de metros. Antes, o controle do Rio das Velhas seguia o nível em Raposos menos 3 m; isso foi retirado por depender de poucas cheias.</li>
+      <li>Cada controle sobe a água em degraus de relevo de 0,5 m acima do leito do rio: até 24 degraus no Rio das Velhas e até 14 (7 m) no Rio Sabará, que cobrem as áreas de risco mapeadas pelo SGB e os relatos de moradores. Os degraus não são o nível do rio nem a régua de Sabará, por isso o mapa não mostra números de metros. Antes, o controle do Rio das Velhas seguia o nível em Raposos menos 3 m; isso foi retirado por depender de poucas cheias.</li>
       <li>O relevo é de superfície: telhados e árvores contam como chão, então a mancha urbana sai menor que a real. Erro vertical típico: 2 a 4 m. Cada quadradinho tem 30 m.</li>
       <li>Córregos menores (como o Soledade, em Borba Gato) ainda não estão no modelo.</li>
       <li>Ruas e bairros: OpenStreetMap. O ponto do bairro fica no centro dele, às vezes no alto do morro.</li>
@@ -1292,7 +1292,7 @@ const ORD_V=ordem(3), ORD_S=ordem(4);
 function update(){
   const a=+sv.value, b=+ss.value, La=a?D.levels[a-1]:0, Lb=b?D.levels[b-1]:0;
   sv.setAttribute('aria-valuetext',a?'Água mais alta: posição '+a+' de 24':'Água mais baixa: só o rio');
-  ss.setAttribute('aria-valuetext',b?'Água mais alta: posição '+b+' de 24':'Água mais baixa: só o rio');
+  ss.setAttribute('aria-valuetext',b?'Água mais alta: posição '+b+' de 14':'Água mais baixa: só o rio');
   if(LVd){ const im=cx.createImageData(D.w,D.h), o=im.data, cv1=hex(tok('--velhas')), cs1=hex(tok('--sabara'));
     for(let p=0;p<D.w*D.h;p++){const v=LVd[p*4], s=LSd[p*4]; let c=null;
       if(v===0) c=cv1; else if(v<255&&v<=a) c=cv1; else if(s<255&&s>0&&s<=b) c=cs1; else if(s===0) c=cs1;
