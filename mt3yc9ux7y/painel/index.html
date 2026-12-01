@@ -889,9 +889,7 @@ nav.abas a[aria-current],nav.abas button[aria-selected="true"]{color:#fff!import
 </div>
 <div class="calib" role="note"><strong>Mapa em ajuste.</strong> Mostra o relevo, não o nível do rio, e não considera drenagem, bueiros, muros nem a limpeza dos rios. Para saber se vai alagar, siga a Defesa Civil. <a href="https://monitoramentodosriossabara.github.io/relato/">Conte o que você viu</a></div>
 <div class="grid2">
-  <section style="grid-column:1/-1"><h2>Bairros, na ordem em que a água chega</h2>
-    <p style="color:var(--muted);margin:0 0 8px">1º é o primeiro bairro atingido. A ordem vem só do relevo. Um traço indica que a água não chega ali no alcance do mapa.</p>
-    <div style="overflow-x:auto"><table><thead><tr><th>Bairro</th><th class="n">Rio das Velhas: ordem</th><th class="n">Rio Sabará: ordem</th></tr></thead><tbody id="tb"></tbody></table></div>
+  <section style="grid-column:1/-1">
     <details style="margin:10px 0 0;padding:10px 12px;border-left:4px solid var(--goldb);background:var(--fill);border-radius:8px;font-size:14px"><summary style="cursor:pointer"><b>Plano de Contingência (estudo do SGB):</b> 18 bairros em risco de inundação, 2.388 pessoas</summary><p style="margin:8px 0 0">Sobradinho (100 famílias), Caieira (80), Arraial Velho (74), Roça Grande (50), Paciência (48), Borges (45), Centro (40), Siderúrgica (40), Praia dos Bandeirantes (35), Córrego da Ilha (30), Nações Unidas (25), N. S. de Fátima (25), Pereira Vieira (22), Beira Linha (20), General Carneiro (20), Itacolomi (20), Marzagão (20) e Fogo Apagou (15).</p></details></section>
   <section class="note" style="grid-column:1/-1"><h2>Ruas atingidas e pontos de encontro</h2>
   <p style="margin:0 0 8px;color:var(--muted)">Plano de Contingência 2021–2024 da Prefeitura. Em caso de inundação, este é o ponto de encontro de cada bairro.</p>
@@ -1352,9 +1350,6 @@ for(const l of ['relatos-c']){map.on('mouseenter',l,()=>map.getCanvas().style.cu
 const sv=document.getElementById('sv'), ss=document.getElementById('ss');
 let LVd=null, LSd=null;
 function px(src){return new Promise(r=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=D.w;c.height=D.h;const x=c.getContext('2d');x.drawImage(i,0,0);r(x.getImageData(0,0,D.w,D.h).data);};i.src=src;});}
-// Controles em degraus de relevo (0 a 24), sem relação com metros, régua ou chuva
-const ordem=(i)=>{const v=[...new Set(D.places.map(p=>p[i]).filter(x=>x!==null))].sort((x,y)=>x-y);const m={};D.places.forEach(p=>{if(p[i]!==null)m[p[0]]=v.indexOf(p[i])+1;});return m;};
-const ORD_V=ordem(3), ORD_S=ordem(4);
 function update(){
   const a=+sv.value, b=+ss.value, La=a?D.levels[a-1]:0, Lb=b?D.levels[b-1]:0;
   sv.setAttribute('aria-valuetext',a?'Água mais alta: posição '+a+' de 24':'Água mais baixa: só o rio');
@@ -1369,11 +1364,6 @@ function update(){
   }
   const hits=D.places.map(([n,la,lo,fv,fs])=>[n,la,lo,(fv!==null&&a&&fv<=La)||(fs!==null&&b&&fs<=Lb)]);
   if(map.getSource('bairros')) map.getSource('bairros').setData({type:'FeatureCollection',features:hits.map(([n,la,lo,h])=>({type:'Feature',properties:{n,hit:h?1:0},geometry:{type:'Point',coordinates:[lo,la]}}))});
-  const tb=document.getElementById('tb'); tb.innerHTML='';
-  const rows=D.places.filter(p=>p[3]!==null||p[4]!==null).sort((x,y)=>Math.min(x[3]??99,x[4]??99)-Math.min(y[3]??99,y[4]??99));
-  for(const [n,la,lo,fv,fs] of rows){ const hv=fv!==null&&a&&fv<=La, hs=fs!==null&&b&&fs<=Lb; const tr=document.createElement('tr'); if(hv||hs) tr.className='on';
-    tr.innerHTML=`<td></td><td class="n${hv?' onv':''}">${ORD_V[n]?ORD_V[n]+'º':'—'}</td><td class="n${hs?' ons':''}">${ORD_S[n]?ORD_S[n]+'º':'—'}</td>`; tr.firstChild.textContent=n; tb.appendChild(tr);
-    tr.style.cursor='pointer'; tr.onclick=()=>map.flyTo({center:[lo,la],zoom:16.5,duration:900}); }
 }
 // Aparência: com satélite as ruas ficam mais discretas e o texto claro
 function base(){
