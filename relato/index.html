@@ -112,7 +112,7 @@ header.site .in{display:flex;justify-content:space-between;align-items:center;ga
   if(!base||!/^[a-z0-9]{6,}$/.test(base))return;
   var u='https://monitoramentodosriossabara.github.io/'+base+'/';
   var nav=document.createElement('nav');nav.className='abas';nav.setAttribute('aria-label','Seções');
-  [['Agora',u],['Previsão',u+'previsao/'],['Mapa',u+'painel/#mapa'],['Histórico',u+'painel/#historico'],['Como funciona',u+'painel/#como-funciona'],['Participe',null]].forEach(function(x){
+  [['Agora',u],['Previsão',u+'previsao/'],['Mapa',u+'mapa/#mapa'],['Histórico',u+'mapa/#historico'],['Como funciona',u+'mapa/#como-funciona'],['Participe',null]].forEach(function(x){
     var a=document.createElement('a');a.textContent=x[0];a.href=x[1]||location.pathname;if(!x[1])a.setAttribute('aria-current','page');nav.appendChild(a);});
   var hin=document.querySelector('header.site .in');hin.appendChild(nav);
   var b=hin.querySelector('.brand');b.href=u;
