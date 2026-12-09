@@ -165,7 +165,8 @@ header.site .in{display:flex;justify-content:space-between;align-items:center;ga
   <label class="f">Observações <small>Opcional</small>
     <textarea id="obs" maxlength="4000" placeholder="Qualquer detalhe: o que perdeu, como foi a saída, se a água ficou parada..."></textarea></label>
   <label class="consent"><input type="checkbox" id="aceitaContato"> <span>Aceito ser procurado(a) para tirar alguma dúvida sobre este relato.</span></label>
-  <label class="f" id="contatoBox" hidden>Seu WhatsApp ou e-mail
+  <label class="consent"><input type="checkbox" id="aceitaPonto"> <span>Aceito que o ponto apareça no mapa no local da minha casa. Sem marcar, o ponto aparece só na rua, sem número e sem nome.</span></label>
+ <label class="f" id="contatoBox" hidden>Seu WhatsApp ou e-mail
     <input type="tel" id="contato" maxlength="120" autocomplete="tel"></label>
 </section>
 
@@ -186,7 +187,7 @@ header.site .in{display:flex;justify-content:space-between;align-items:center;ga
 </section>
 
 <footer id="privacidade">
-  <p><b>Como os dados são usados.</b> Os relatos vão para um banco de dados privado: ninguém de fora consegue ler as respostas, só a pesquisadora responsável. As informações servem para comparar com as medições dos rios e calibrar um painel de monitoramento dos rios de Sabará, que está em desenvolvimento. Nomes e contatos nunca são publicados. Para pedir a exclusão de um relato, fale com a pesquisadora.</p>
+  <p><b>Como os dados são usados.</b> Os relatos vão para um banco de dados privado: ninguém de fora consegue ler as respostas, só a pesquisadora responsável. As informações servem para comparar com as medições dos rios e calibrar um painel de monitoramento dos rios de Sabará, que está em desenvolvimento. Nomes e contatos nunca são publicados. Alguns relatos aparecem no mapa do painel, só na rua, sem nome e sem o número da casa. O ponto só fica no local da casa se você marcar essa opção no formulário. Para pedir a exclusão de um relato, fale com a pesquisadora.</p>
   <p>Estudo voluntário de Simone de Figueiredo Cunha, com auxílio de IA. Não é um canal oficial. Em caso de risco, siga sempre a Defesa Civil: ligue <b>199</b>. Emergência: Corpo de Bombeiros, <b>193</b>. Defesa Civil de Sabará: <b>(31) 3672-7722</b> ou WhatsApp <b>(31) 99723-4853</b>.</p>
 </footer>
 </div>
@@ -293,7 +294,7 @@ $('#f').onsubmit=async ev=>{
       paths.push(p);bar.style.width=(5+85*(k+1)/anexos.length)+'%';
     }
     const corpo={endereco,bairro:$('#bairro').value.trim()||null,referencia:$('#referencia').value.trim()||null,cheias,anexos:paths,
-      observacoes:$('#obs').value.trim()||null,aceita_contato:$('#aceitaContato').checked,contato:$('#aceitaContato').checked?($('#contato').value.trim()||null):null,consentimento:true};
+      observacoes:$('#obs').value.trim()||null,aceita_contato:$('#aceitaContato').checked,aceita_ponto_exato:$('#aceitaPonto').checked,contato:$('#aceitaContato').checked?($('#contato').value.trim()||null):null,consentimento:true};
     const r=await fetch(`${API}/rest/v1/relatos`,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(corpo)});
     if(!r.ok)throw new Error('relato: '+r.status);
     bar.style.width='100%';
