@@ -231,7 +231,7 @@ tr.cid td{background:var(--fill);padding:0}
 
 <section class="card">
   <h3>Rio Sabará, medido em Sabará (ponte da Av. Longitudinal): últimas 72 horas</h3>
-  <p class="muted">Sensor do Cemaden em Sabará. Linhas tracejadas: cotas oficiais do Cemaden. Barras: chuva por hora em Caeté, na cabeceira do rio.</p>
+  <p class="muted">Sensor do Cemaden em Sabará. Linhas tracejadas: cotas oficiais do Cemaden. Barras: chuva por hora no mesmo sensor, na Av. Longitudinal (se ele ficar sem chuva registrada, o gráfico usa Caeté, na cabeceira).</p>
   <div id="gsabara"></div>
 </section>
 
@@ -536,9 +536,10 @@ async function carregar(){
     grafico(document.getElementById('gvelhas'),lr,{cor:'--velhas',ymin:500,titulo:'Nível do Rio das Velhas em Raposos nas últimas 72 horas',
       limites:[[450,'rio subindo','--s1'],[565,'Roças Grandes','--s2'],[670,'Caieira / Ponte','--s3']]});
     const sens=lc.filter(q=>q.estacao==='315670023H'&&q.nivel_cm!=null), cae=lc.filter(q=>q.estacao==='41210001');
-    const serieSab=(sens.length?sens.map(q=>({datahora:q.datahora,nivel_cm:q.nivel_cm,chuva_mm:null})):cae.map(q=>({datahora:q.datahora,nivel_cm:q.nivel_cm,chuva_mm:null}))).concat(cae.map(q=>({datahora:q.datahora,nivel_cm:null,chuva_mm:q.chuva_mm})));
+    const chLong=lc.filter(q=>q.estacao==='315670023H'&&q.chuva_mm!=null), chuvaSrc=chLong.length?chLong:cae, chNome=chLong.length?'Av. Longitudinal':'Caeté';
+    const serieSab=(sens.length?sens.map(q=>({datahora:q.datahora,nivel_cm:q.nivel_cm,chuva_mm:null})):cae.map(q=>({datahora:q.datahora,nivel_cm:q.nivel_cm,chuva_mm:null}))).concat(chuvaSrc.map(q=>({datahora:q.datahora,nivel_cm:null,chuva_mm:q.chuva_mm})));
     serieSab.sort((x,y)=>new Date(x.datahora)-new Date(y.datahora));
-    grafico(document.getElementById('gsabara'),serieSab,{cor:'--sabara',ymin:sens.length?500:150,chuva:true,chuvaLab:'Chuva em Caeté',titulo:'Nível do Rio Sabará e chuva em Caeté nas últimas 72 horas',
+    grafico(document.getElementById('gsabara'),serieSab,{cor:'--sabara',ymin:sens.length?500:150,chuva:true,chuvaLab:'Chuva em '+chNome,titulo:'Nível do Rio Sabará e chuva em '+chNome+' nas últimas 72 horas',
       limites:sens.length?[[269,'atenção (Cemaden)','--s1'],[359,'alerta (Cemaden)','--s2'],[448,'transbordamento (Cemaden)','--s3']]:[[237,'pico de dez/2022','--s2']]});
     origem(document.getElementById('gorigem'),lo);
     usinas(au);
